@@ -163,28 +163,38 @@ def main() -> None:
         print(f"  Calmar:         {v1p['calmar']:+.2f}  -> {cp['calmar']:+.2f}   ({(cp['calmar']/v1p['calmar'] - 1)*100:+.1f}%)")
         print(f"  Months+:        {v1p['M_pos']} ({v1p['M_pos_pct']}%) -> {cp['M_pos']} ({cp['M_pos_pct']}%)  ({(cp['M_pos_pct']/v1p['M_pos_pct'] - 1)*100:+.1f}%)")
 
-    # 100-Seed Pooled 39-Month Circular-Shift Placebo on CTA_V2_CORE
+    # 100-Seed Pooled 39-Month Circular-Shift Placebo on CTA_V2_CORE (STRICT in-era rolling, zero future wraparound)
     s_hist = compute_all3_slow4_signal(p1_hist, m_hist)
     s_dev = compute_all3_slow4_signal(p1_dev, m_dev)
     s_full = compute_all3_slow4_signal(p1_full, m_full)
     obs_sr = pooled_out["V2_CORE_12b"]["SR_NW"]
     obs_pf = pooled_out["V2_CORE_12b"]["dPF"]
 
+    def _roll_eval_only(sig: np.ndarray, start_h: int, shift: int) -> np.ndarray:
+        out = sig.copy()
+        out[start_h:] = np.roll(sig[start_h:], shift, axis=0)
+        return out
+
+    n_e1 = len(p1_hist.ts_ms) - p1_hist.dev_start_idx
+    n_e2 = len(p1_dev.ts_ms) - p1_dev.dev_start_idx
+    n_e3 = len(p1_full.ts_ms) - fwd_h
+    b1, b2, b3 = min(1500, n_e1 // 3), min(1500, n_e2 // 3), min(1500, n_e3 // 3)
+
     rng = np.random.default_rng(2026)
     p_srs = []; p_pfs = []
     for _ in range(100):
-        sh1 = int(rng.integers(168, len(p1_hist.ts_ms) - 168))
-        sh2 = int(rng.integers(168, len(p1_dev.ts_ms) - 168))
-        sh3 = int(rng.integers(168, len(p1_full.ts_ms) - 168))
-        r1 = run_frozen_cta_v2_core(p1_hist, p5_hist, m_hist, fmat_hist, eval_start_h=p1_hist.dev_start_idx, signal_override=np.roll(s_hist, sh1, axis=0))
-        r2 = run_frozen_cta_v2_core(p1_dev,  p5_dev,  m_dev,  fmat_dev,  eval_start_h=p1_dev.dev_start_idx,  signal_override=np.roll(s_dev,  sh2, axis=0))
-        r3 = run_frozen_cta_v2_core(p1_full, p5_full, m_full, fmat_full, eval_start_h=fwd_h,                 signal_override=np.roll(s_full, sh3, axis=0))
+        sh1 = int(rng.integers(b1, n_e1 - b1))
+        sh2 = int(rng.integers(b2, n_e2 - b2))
+        sh3 = int(rng.integers(b3, n_e3 - b3))
+        r1 = run_frozen_cta_v2_core(p1_hist, p5_hist, m_hist, fmat_hist, eval_start_h=p1_hist.dev_start_idx, signal_override=_roll_eval_only(s_hist, p1_hist.dev_start_idx, sh1))
+        r2 = run_frozen_cta_v2_core(p1_dev,  p5_dev,  m_dev,  fmat_dev,  eval_start_h=p1_dev.dev_start_idx,  signal_override=_roll_eval_only(s_dev,  p1_dev.dev_start_idx,  sh2))
+        r3 = run_frozen_cta_v2_core(p1_full, p5_full, m_full, fmat_full, eval_start_h=fwd_h,                 signal_override=_roll_eval_only(s_full, fwd_h,                 sh3))
         dp_p = pd.concat([_daily_pnl(r1["eq_5m"], r1["ts_5m"]), _daily_pnl(r2["eq_5m"], r2["ts_5m"]), _daily_pnl(r3["eq_5m"], r3["ts_5m"])]).to_numpy()
         p_srs.append(newey_west_sharpe(dp_p))
         p_pfs.append(profit_factor(dp_p))
     p_sr = (sum(1 for x in p_srs if x >= obs_sr) + 1) / (len(p_srs) + 1)
     p_pf = (sum(1 for x in p_pfs if x >= obs_pf) + 1) / (len(p_pfs) + 1)
-    print(f"\n=== 100-SEED POOLED 39-MONTH CIRCULAR-SHIFT PLACEBO (`CTA_V2_CORE`) ===")
+    print(f"\n=== 100-SEED POOLED 39-MONTH CIRCULAR-SHIFT PLACEBO (`CTA_V2_CORE`, STRICT IN-ERA BUFFER) ===")
     print(f"SR_NW: obs={obs_sr:+.2f} vs med={np.median(p_srs):+.2f}, max={np.max(p_srs):+.2f} -> p={p_sr:.4f}")
     print(f"dPF:   obs={obs_pf:.3f} vs med={np.median(p_pfs):.3f}, max={np.max(p_pfs):.3f} -> p={p_pf:.4f}")
 

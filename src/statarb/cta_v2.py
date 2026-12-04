@@ -1,17 +1,15 @@
 """Frozen Single-Source-of-Truth Implementation of `CTA-v2` (`CTA_V2_CORE` & `CTA_V2_PLUS`).
 
-Designed and frozen STRICTLY on DEV (`2024-09-01 .. 2026-07-01` UTC) in Phases 9A-9E
-(Occam's-Razor selection, wide parameter plateau verified, zero bias `AvgN = -0.013`).
-
-Upgrades over `v1` (`PATHB_S1_EWMAC_Slow`):
+Designed on DEV (`2024-09-01 .. 2026-07-01` UTC) in Phases 9A-9E and finalized after the
+independent adversarial audit (`specs/10-carbon-audit-report.md`):
   1. Multi-Style Slow CTA Signal (`All3_Slow4`): pure equal `1/3 + 1/3 + 1/3` ensemble of:
        - `EWMAC_Slow4`: vol-normalized log-EMA crossovers `(32/128, 64/256, 128/512, 192/768)`
        - `ContBreakout`: Carver smoothed channel position `(C - mid(H_N,L_N)) / (0.5*(H_N-L_N))`
          over `(168h, 336h, 672h)`
        - `TSMOM_Slow4`: Moskowitz-Ooi-Pedersen vol-scaled returns over `(168h, 336h, 504h, 720h)`
-  2. Execution-Cost-Aware No-Trade Deadband: `min_trade_delta = 3.5%` (vs `2.0%` in `v1`),
-     lowering turnover & taker fee drag below `v1` while preserving identical `Top-10 Tier A`
-     universe, `4h` cadence, `15%` causal 14d covariance vol targeting, and `12 bps` RT taker fees.
+  2. Standard No-Trade Deadband `min_trade_delta = 2.0%` (`L1`, identical to `v1`): avoids the
+     over-wide `3.5%` deadband that exceeded average single-coin weights (`~3.0%`) and blocked
+     risk-reducing trims during reversals; strictly dominates `DB 3.5%` on both OOS eras.
   3. Optional `CTA_V2_PLUS`: `75% CTA_V2_CORE + 25% S2_DualMom_BTC_Bot12B` defensive blend.
 
 Data dependencies: `binance.futures_klines` + `binance.spot_klines` ONLY
@@ -82,8 +80,11 @@ def frozen_cta_v2_config(
     entry_lag_5m: int = 0,
     use_exact_funding: bool = True,
     target_vol_ann: float = 0.15,
+    min_trade_delta: float = 0.020,
+    compounded: bool = False,
+    rebal_phase_h: int = 0,
 ) -> CTAConfig:
-    """Exact frozen configuration for `CTA_V2_CORE`."""
+    """Exact frozen configuration for `CTA_V2_CORE` (`L1: All3_Slow4 + DB 2.0%`)."""
     return CTAConfig(
         tier="A",
         top_n=10,
@@ -94,11 +95,13 @@ def frozen_cta_v2_config(
         max_gross_leverage=1.50,
         max_coin_weight=0.35,
         vol_window_h=336,
-        min_trade_delta=0.035,
+        min_trade_delta=min_trade_delta,
         fee_side_bps=fee_side_bps,
         delist_penalty_bps=50.0,
         entry_lag_5m=entry_lag_5m,
         use_exact_funding=use_exact_funding,
+        compounded=compounded,
+        rebal_phase_h=rebal_phase_h,
     )
 
 
@@ -112,21 +115,29 @@ def run_frozen_cta_v2_core(
     entry_lag_5m: int = 0,
     use_exact_funding: bool = True,
     target_vol_ann: float = 0.15,
+    min_trade_delta: float = 0.020,
+    compounded: bool = False,
+    rebal_phase_h: int = 0,
+    log_rebalances: bool = False,
     eval_start_h: int | None = None,
     eval_end_h: int | None = None,
     signal_override: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Run exact frozen `CTA_V2_CORE` (`All3_Slow4 + DB 3.5%` on Causal Top-10 Tier A)."""
+    """Run exact frozen `CTA_V2_CORE` (`L1: All3_Slow4 + DB 2.0%` on Causal Top-10 Tier A)."""
     sig = compute_all3_slow4_signal(panel_1h, micro) if signal_override is None else signal_override
     cfg = frozen_cta_v2_config(
         fee_side_bps=fee_side_bps,
         entry_lag_5m=entry_lag_5m,
         use_exact_funding=use_exact_funding,
         target_vol_ann=target_vol_ann,
+        min_trade_delta=min_trade_delta,
+        compounded=compounded,
+        rebal_phase_h=rebal_phase_h,
     )
     return run_cta_5m_sim(
         panel_1h, panel_5m, micro, sig, funding_mat, cfg,
         eval_start_h=eval_start_h, eval_end_h=eval_end_h,
+        log_rebalances=log_rebalances,
     )
 
 

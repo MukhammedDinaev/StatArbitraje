@@ -455,8 +455,8 @@ def run_maker_5m_sim(
                 fr = funding_mat[h + 1, oi]
             else:
                 b_raw = panel_1h.basis_mean[h, oi].astype(np.float64)
-                b_raw = np.where(np.isfinite(b_raw), np.clip(b_raw, -0.005, 0.005), 0.0)
-                fr = (0.0001 + np.clip(b_raw - 0.0001, -0.0005, 0.0005)) / 8.0
+                b_raw = np.where(np.isfinite(b_raw), np.clip(b_raw, -0.02, 0.02), 0.0)
+                fr = (b_raw + np.clip(0.0001 - b_raw, -0.0005, 0.0005)) / 8.0
             f_sum = float((-qty[oi] * last_mark[oi] * fr).sum())
             equity += f_sum
             tot_fnd += f_sum

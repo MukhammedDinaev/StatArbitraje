@@ -66,3 +66,33 @@ def test_cta_v2_batch_equals_online_5m_replay() -> None:
     rp_b = run_frozen_cta_v2_plus(p1, p5, micro, fmat, eval_start_h=start_h, eval_end_h=end_h)
     rp_o = run_frozen_cta_v2_plus(p1_on, p5_on, micro_on, fmat_on, eval_start_h=start_h, eval_end_h=end_h)
     np.testing.assert_allclose(rp_b["eq_5m"], rp_o["eq_5m"], rtol=1e-9, atol=1e-9)
+
+    # Compounded mode must also preserve exact batch == online 5m replay parity
+    rc_cb = run_frozen_cta_v2_core(p1, p5, micro, fmat, compounded=True, eval_start_h=start_h, eval_end_h=end_h)
+    rc_co = run_frozen_cta_v2_core(p1_on, p5_on, micro_on, fmat_on, compounded=True, eval_start_h=start_h, eval_end_h=end_h)
+    np.testing.assert_allclose(rc_cb["eq_5m"], rc_co["eq_5m"], rtol=1e-9, atol=1e-9)
+
+
+def test_cta_v2_compounded_future_scramble_and_binance_funding_proxy() -> None:
+    p1_full = load_panel_1h("dev")
+    p5_full = load_panel_5m("dev", mmap=True)
+    n_h = p1_full.dev_start_idx + 240
+    cut_h = p1_full.dev_start_idx + 120
+    k_check = (cut_h - p1_full.dev_start_idx) * 12
+
+    p1_a, p5_a = _slice_panels(p1_full, p5_full, n_h)
+    p1_b, p5_b = _scramble_after(p1_a, p5_a, cut_h)
+    m_a = compute_micro_features(p1_a)
+    m_b = compute_micro_features(p1_b)
+
+    # 1. Compounded future_scramble == 0.0 bit-identical
+    rc_a = run_frozen_cta_v2_core(p1_a, p5_a, m_a, None, compounded=True, use_exact_funding=True)
+    rc_b = run_frozen_cta_v2_core(p1_b, p5_b, m_b, None, compounded=True, use_exact_funding=True)
+    assert float(np.max(np.abs(rc_a["eq_5m"][:k_check] - rc_b["eq_5m"][:k_check]))) == 0.0
+
+    # 2. True Binance funding proxy formula regression check:
+    #    F_8h = b + clip(0.0001 - b, -0.0005, +0.0005)
+    #    Deep negative basis b=-0.005 -> F_8h = -0.005 + 0.0005 = -0.0045 (-45 bps/8h), NOT -4 bps!
+    b_vals = np.array([-0.005, 0.0, 0.0001, 0.005], dtype=np.float64)
+    f_8h = b_vals + np.clip(0.0001 - b_vals, -0.0005, 0.0005)
+    np.testing.assert_allclose(f_8h, np.array([-0.0045, 0.0001, 0.0001, 0.0045]), rtol=0.0, atol=1e-12)
