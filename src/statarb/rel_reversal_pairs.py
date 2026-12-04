@@ -71,6 +71,8 @@ class RelRevConfig:
     min_ret_1h_turn_bps: float = 0.0   # >0: require last 1h spread moved against stretch by >= X bps
     max_funding_adverse_bps: float = 0.0 # >0: veto if 24h adverse basis-proxied funding > thr
     circuit_breaker_btc_1h: float = 0.0  # >0: skip entries when |BTC_1h| > thr
+    min_btc_ret_4h: float = -99.0        # > -90: require BTC 4h log-return >= thr (e.g. 0.0 = non-dumping BTC)
+    max_perp_minus_spot_a: float = 99.0  # < 90: require signed (perp_imb - spot_imb) on stretched leg <= thr
     partner_tier_a_only: bool = False  # require hedging partner B to be in liquid Tier A ($25M+)!
     partner_prefer_calm: bool = False  # among top-K correlated peers, prioritize calmest OI/vol partner B!
 
@@ -353,7 +355,7 @@ def run_rel_reversal_sim(
         del active_positions[pos.pair_key]
         cooldown_until_h[pos.leg_a] = (exit_t5 // 12) + cfg.cooldown_hours
 
-    for h in range(start_h, end_h):
+    for h in range(start_h, end_h + 1):
         # --- Step A: Exact 5m execution & MTM loop inside hour `h` ---
         for sub in range(12):
             t5 = h * 12 + sub
@@ -366,7 +368,7 @@ def run_rel_reversal_sim(
                 if t5 < pos.entry_t5:
                     continue
                 legs_all = (pos.leg_a,) + pos.legs_b
-                if any(t5 >= int(panel_5m.last_valid_5m[l]) for l in legs_all):
+                if any((int(panel_5m.last_valid_5m[l]) < end_t5 - 1) and (t5 >= int(panel_5m.last_valid_5m[l])) for l in legs_all):
                     to_close.append((pos, t5, close_row, "delist", cfg.delist_penalty_bps))
                     continue
 
@@ -457,6 +459,11 @@ def run_rel_reversal_sim(
         if cfg.circuit_breaker_btc_1h > 0:
             b1 = abs(float(micro.btc_ret_1h[h])) if math.isfinite(micro.btc_ret_1h[h]) else 0.0
             if b1 > cfg.circuit_breaker_btc_1h:
+                continue
+
+        if cfg.min_btc_ret_4h > -90.0:
+            b4 = float(ret_4h[h, btc_idx]) if math.isfinite(ret_4h[h, btc_idx]) else -1.0
+            if b4 < cfg.min_btc_ret_4h:
                 continue
 
         entry_open = panel_5m.open[entry_t5]
@@ -639,6 +646,11 @@ def run_rel_reversal_sim(
                 if cfg.min_perp_overshoot > -90.0:
                     dv_a = float(micro.perp_minus_spot_imb_4h[h, sa])
                     if not math.isfinite(dv_a) or stretch * dv_a < cfg.min_perp_overshoot:
+                        continue
+
+                if cfg.max_perp_minus_spot_a < 90.0:
+                    dv_a = float(micro.perp_minus_spot_imb_4h[h, sa])
+                    if not math.isfinite(dv_a) or stretch * dv_a > cfg.max_perp_minus_spot_a:
                         continue
 
                 if cfg.max_spot_confirm < 90.0:

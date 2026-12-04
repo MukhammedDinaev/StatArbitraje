@@ -103,6 +103,8 @@ def test_rel_reversal_batch_equals_event_driven_5m_replay():
 
     np.testing.assert_array_equal(ts_b, ts_r)
     np.testing.assert_allclose(eq_b, eq_r, rtol=1e-9, atol=1e-9)
+    # Regression guard: final hour of eq_5m must be populated (no fake jump back to 1.0 at tail)
+    assert np.max(np.abs(np.diff(eq_b[-24:]))) < 0.05, f"Unexpected tail jump in eq_5m: {eq_b[-15:]}"
     assert len(t_b) == len(t_r)
     if len(t_b) > 0:
         pd.testing.assert_frame_equal(t_b, t_r, check_exact=False, rtol=1e-7, atol=1e-7)

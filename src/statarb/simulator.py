@@ -333,7 +333,7 @@ def run_simulation(
         cooldown_until_h[pos.pair_key] = (exit_t5 // 12) + cfg.cooldown_hours
 
     # Main strictly causal chronological loop over hours `h` (with exact inner 5m loop!)
-    for h in range(start_h, end_h):
+    for h in range(start_h, end_h + 1):
         # --- Step A: Process the 12 five-minute bars of hour `h`: t5 in [h*12, h*12 + 11] ---
         # Note: entries decided at close of hour `h-1` happened at `open[h*12 + entry_lag_5m]`
         for sub in range(12):
@@ -347,9 +347,9 @@ def run_simulation(
             for pos in list(active_positions.values()):
                 if t5 < pos.entry_t5:
                     continue
-                # Delisting guard: if ANY leg hits its last valid 5m bar, force-close NOW at close[t5]
+                # Delisting guard: if ANY leg hits its last valid 5m bar strictly before end of window, force-close NOW
                 legs_all = (pos.spec.leg_a,) + pos.spec.legs_b
-                is_delist = any(t5 >= int(panel_5m.last_valid_5m[l]) for l in legs_all)
+                is_delist = any((int(panel_5m.last_valid_5m[l]) < end_t5 - 1) and (t5 >= int(panel_5m.last_valid_5m[l])) for l in legs_all)
                 if is_delist:
                     to_close.append((pos, t5, close_row, "delist", cfg.delist_penalty_bps))
                     continue
