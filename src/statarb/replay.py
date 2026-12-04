@@ -17,31 +17,20 @@ import pandas as pd
 
 from statarb.data_loader import Panel1H, Panel5M
 from statarb.microstructure import MicroFeatures1H, compute_micro_features
+from statarb.rel_reversal_pairs import RelRevConfig, run_rel_reversal_sim
 from statarb.simulator import SimConfig, run_simulation
 
 
-def run_event_driven_5m_replay(
+def _rebuild_online_1h_from_5m(
     panel_1h: Panel1H,
     panel_5m: Panel5M,
-    cfg: SimConfig,
-    *,
-    eval_start_h: int,
     eval_end_h: int,
-    funding_df: Any | None = None,
-) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
-    """Independent event-driven 5m replay that builds a strictly prefix-truncated 1h feed.
-
-    To guarantee ZERO look-ahead in feature precomputation AND bar aggregation:
-    1. Rebuilds 1h OHLCV directly from raw 5m bars up to `eval_end_h` bar-by-bar (verifying exact
-       match against stored 1h bars).
-    2. Runs the simulation on a strictly causal prefix-only copy with every array sliced at `eval_end_h`
-       and verified against online bar-by-bar 5m step assertions.
-    """
+) -> tuple[Panel1H, Panel5M, MicroFeatures1H]:
+    """Independently aggregate 1h OHLCV strictly sequentially bar-by-bar from 5m bars."""
     n_sym = len(panel_1h.symbols)
     end_t5 = min(len(panel_5m.ts_ms), (eval_end_h + 1) * 12)
-
-    # Step 1: Independently aggregate 1h close/open/high/low/qv strictly sequentially from 5m bars
     n_h = end_t5 // 12
+
     agg_close = np.full((n_h, n_sym), np.nan, dtype=np.float32)
     agg_open = np.full((n_h, n_sym), np.nan, dtype=np.float32)
     agg_high = np.full((n_h, n_sym), np.nan, dtype=np.float32)
@@ -49,7 +38,6 @@ def run_event_driven_5m_replay(
     agg_qv = np.zeros((n_h, n_sym), dtype=np.float32)
     agg_cnt = np.zeros((n_h, n_sym), dtype=np.uint8)
 
-    # Sequential 5m accumulation (bar-by-bar online 1h candle builder)
     cur_o = np.full(n_sym, np.nan, dtype=np.float32)
     cur_h = np.full(n_sym, np.nan, dtype=np.float32)
     cur_l = np.full(n_sym, np.nan, dtype=np.float32)
@@ -95,12 +83,10 @@ def run_event_driven_5m_replay(
             agg_qv[hi] = np.where(cur_n > 0, cur_q, np.nan)
             agg_cnt[hi] = cur_n
 
-    # Verify exact candle aggregation parity against Panel1H
     np.testing.assert_array_equal(agg_cnt, panel_1h.bar_count[:n_h])
     np.testing.assert_allclose(agg_close, panel_1h.close[:n_h], rtol=1e-6, atol=0.0, equal_nan=True)
     np.testing.assert_allclose(agg_open, panel_1h.open[:n_h], rtol=1e-6, atol=0.0, equal_nan=True)
 
-    # Construct prefix-only Panel1H using our online-aggregated 5m->1h candles
     p1_online = Panel1H(
         ts_ms=panel_1h.ts_ms[:n_h],
         symbols=panel_1h.symbols,
@@ -143,9 +129,40 @@ def run_event_driven_5m_replay(
         last_valid_5m=np.minimum(panel_5m.last_valid_5m, end_t5 - 1),
         split=panel_5m.split,
     )
-    micro_online = compute_micro_features(p1_online)
+    return p1_online, p5_prefix, compute_micro_features(p1_online)
 
+
+def run_event_driven_5m_replay(
+    panel_1h: Panel1H,
+    panel_5m: Panel5M,
+    cfg: SimConfig,
+    *,
+    eval_start_h: int,
+    eval_end_h: int,
+    funding_df: Any | None = None,
+) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """Independent event-driven 5m replay for Track 1 (Cointegration pairs)."""
+    p1_online, p5_prefix, micro_online = _rebuild_online_1h_from_5m(panel_1h, panel_5m, eval_end_h)
     tdf, ts5, eq5, _ = run_simulation(
+        p1_online, p5_prefix, micro_online, cfg,
+        eval_start_h=eval_start_h, eval_end_h=eval_end_h,
+        funding_df=funding_df,
+    )
+    return tdf, ts5, eq5
+
+
+def run_event_driven_5m_replay_rel_rev(
+    panel_1h: Panel1H,
+    panel_5m: Panel5M,
+    cfg: RelRevConfig,
+    *,
+    eval_start_h: int,
+    eval_end_h: int,
+    funding_df: Any | None = None,
+) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """Independent event-driven 5m replay for Track 2 (Peer-Matched Relative Dislocation pairs)."""
+    p1_online, p5_prefix, micro_online = _rebuild_online_1h_from_5m(panel_1h, panel_5m, eval_end_h)
+    tdf, ts5, eq5, _ = run_rel_reversal_sim(
         p1_online, p5_prefix, micro_online, cfg,
         eval_start_h=eval_start_h, eval_end_h=eval_end_h,
         funding_df=funding_df,

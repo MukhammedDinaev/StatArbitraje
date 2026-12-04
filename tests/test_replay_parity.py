@@ -6,7 +6,8 @@ import pandas as pd
 
 from statarb.data_loader import load_panel_1h, load_panel_5m
 from statarb.microstructure import compute_micro_features
-from statarb.replay import run_event_driven_5m_replay
+from statarb.rel_reversal_pairs import RelRevConfig, run_rel_reversal_sim
+from statarb.replay import run_event_driven_5m_replay, run_event_driven_5m_replay_rel_rev
 from statarb.simulator import SimConfig, run_simulation
 from statarb.spread import kalman_step_1d, mad_scale, tls_beta
 
@@ -80,3 +81,28 @@ def test_batch_equals_event_driven_5m_replay_column_by_column():
         for _, delta, sym in events:
             counts[sym] = counts.get(sym, 0) + delta
             assert counts[sym] <= cfg.max_pairs_per_coin, f"Hub-coin cap violated for {sym}: {counts[sym]}"
+
+
+def test_rel_reversal_batch_equals_event_driven_5m_replay():
+    p1 = load_panel_1h("dev")
+    p5 = load_panel_5m("dev", mmap=True)
+    micro = compute_micro_features(p1)
+
+    start_h = p1.dev_start_idx + 500
+    end_h = start_h + 720
+    cfg = RelRevConfig(
+        tier="B",
+        direction_mode="pump_fade",
+        lookback_h=24,
+        z_entry=2.8,
+        min_spread_pct=0.06,
+        tp1_frac=0.35,
+    )
+    t_b, ts_b, eq_b, _ = run_rel_reversal_sim(p1, p5, micro, cfg, eval_start_h=start_h, eval_end_h=end_h)
+    t_r, ts_r, eq_r = run_event_driven_5m_replay_rel_rev(p1, p5, cfg, eval_start_h=start_h, eval_end_h=end_h)
+
+    np.testing.assert_array_equal(ts_b, ts_r)
+    np.testing.assert_allclose(eq_b, eq_r, rtol=1e-9, atol=1e-9)
+    assert len(t_b) == len(t_r)
+    if len(t_b) > 0:
+        pd.testing.assert_frame_equal(t_b, t_r, check_exact=False, rtol=1e-7, atol=1e-7)
