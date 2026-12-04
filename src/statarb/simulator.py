@@ -44,7 +44,7 @@ class SimConfig:
     hl_min: float = 4.0
     hl_max: float = 48.0
     hurst_max: float = 0.45
-    vr_max: float = 0.85
+    vr_max: float = 0.95
     zc_min: int = 6
     max_btc_beta_gap: float = 0.65
     max_pairs_pool: int = 120
@@ -489,7 +489,7 @@ def run_simulation(
         log_row = log_c[h]
         open_next = panel_5m.open[exec_t5]
 
-        for pk, pos in list(active_positions.values()):
+        for pk, pos in list(active_positions.items()):
             s_cur = _compute_pair_spread_val(log_row, pos.spec.leg_a, pos.spec.legs_b, pos.spec.weights_b, pos.beta_entry)
             if not math.isfinite(s_cur):
                 continue

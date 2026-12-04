@@ -140,8 +140,8 @@ def fast_adf_ou(spread: np.ndarray) -> tuple[float, float, float, int]:
     else:
         half_life = 9999.0
 
-    # Variance Ratio q = 12 bars (12 hours on 1h grid)
-    q = 12
+    # Variance Ratio q = 24 bars (24 hours on 1h grid — appropriate for HL in [4h, 48h])
+    q = 24
     if n > q + 10:
         d1 = np.empty(n - 1, dtype=np.float64)
         for i in range(n - 1):
@@ -170,11 +170,11 @@ def fast_adf_ou(spread: np.ndarray) -> tuple[float, float, float, int]:
 
 @njit(cache=True)
 def fast_hurst_ghe(spread: np.ndarray) -> float:
-    """Generalized Hurst Exponent H(2) over lags [1, 2, 4, 8, 16, 24] via log-log slope."""
+    """Generalized Hurst Exponent H(2) over lags [2, 4, 8, 16, 32, 64] via log-log slope."""
     n = len(spread)
-    if n < 60:
+    if n < 100:
         return 0.5
-    lags = np.array([1, 2, 4, 8, 16, 24], dtype=np.int64)
+    lags = np.array([2, 4, 8, 16, 32, 64], dtype=np.int64)
     lx = np.empty(6, dtype=np.float64)
     ly = np.empty(6, dtype=np.float64)
     cnt = 0

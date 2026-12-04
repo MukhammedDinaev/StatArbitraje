@@ -120,10 +120,10 @@ def compute_micro_features(panel: Panel1H) -> MicroFeatures1H:
     with np.errstate(divide="ignore", invalid="ignore"):
         basis_z_168h = np.where(b_sd > 1e-6, (panel.basis_last - b_mu) / b_sd, 0.0).astype(np.float32)
 
-    # Exact Binance funding formula proxy: F = P_bar + clamp(0.0001 - P_bar, -0.0005, +0.0005)
+    # Exact Binance funding formula proxy (clamped to Binance's ±2% funding cap against delist squeezes)
     b8_sum = _rolling_sum_2d(panel.basis_mean, 8)
     b8_mean = (b8_sum / 8.0).astype(np.float64)
-    funding_proxy_8h = (b8_mean + np.clip(0.0001 - b8_mean, -0.0005, 0.0005)).astype(np.float32)
+    funding_proxy_8h = np.clip(b8_mean + np.clip(0.0001 - b8_mean, -0.0005, 0.0005), -0.02, 0.02).astype(np.float32)
 
     # OI changes (in contracts, price-independent!)
     with np.errstate(divide="ignore", invalid="ignore"):
