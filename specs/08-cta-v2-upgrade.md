@@ -1,5 +1,7 @@
 # Spec 08 — `CTA-v2` (`CTA_V2_CORE`) Institutional Upgrade & 39-Month OOS Audit
 
+> **Status: `SUPERSEDED`** — pre-audit версия (`DB 3.5%`). Актуальная замороженная каноническая спецификация после независимого аудита Carbon High (`L1: All3_Slow4 + DB 2.0%`, исправленный Binance funding proxy, `compounded=True` и чистое плацебо) находится в [`specs/11-cta-v2-canonical-spec.md`](11-cta-v2-canonical-spec.md).
+
 This specification documents Phases 9–10, executed under `/goal улучши все показатели стратегии на 30 процентов` starting from the frozen `v1` baseline (`PATHB_S1_EWMAC_Slow_12b` in `specs/07-path-a-maker-and-path-b-cta.md`).
 
 ---

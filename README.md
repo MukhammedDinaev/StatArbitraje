@@ -51,7 +51,11 @@ scripts/
   phase0_download.py .. phase10_cta_v2_full_oos_exam.py  # Full chronological research log
   export_audit_bundle.py # Exports daily CSV, 4h positions parquet, monthly CSV & 100-seed placebo
 tests/                   # 29 pytest regression, causality & replay-parity tests
-specs/                   # Full research specs (00..10), including independent Carbon High audit
+specs/                   # Spec-Driven Development hub (see specs/README.md)
+  README.md              # Master spec index, statuses & SDD workflow
+  00..10-*.md            # Full chronological research & Carbon High audit log
+  11-cta-v2-canonical-spec.md  # FROZEN canonical spec for CTA_V2_CORE (L1)
+  12-live-execution-spec.md    # DRAFT spec for Paper / Live Execution Service
 ```
 
 ---
