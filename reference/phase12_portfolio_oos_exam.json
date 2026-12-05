@@ -1,0 +1,511 @@
+{
+  "eras": {
+    "HIST_12m": {
+      "corr_cta_carry": -0.073,
+      "carry_32b_detail": {
+        "days": 365,
+        "net_pct": 1.08,
+        "ann_pct": 1.08,
+        "basis_pnl_pct": 0.23,
+        "fund_pnl_pct": 1.96,
+        "fee_pct": -1.11,
+        "dPF": 1.72,
+        "SR_NW": 2.34,
+        "sH1": -0.69,
+        "sH2": 4.03,
+        "DD1h": -2.08,
+        "calmar": 0.52,
+        "M_pos": "6/12",
+        "avg_gross": 0.31,
+        "n_trades": 35,
+        "n_delists": 0
+      },
+      "CTA_L1_12b": {
+        "days": 365,
+        "net_pct": 20.71,
+        "cagr_pct": 20.71,
+        "dPF": 1.203,
+        "SR_NW": 1.23,
+        "daily_DD": -8.34,
+        "calmar": 2.48,
+        "M_pos": "8/12",
+        "BTCr": -0.19
+      },
+      "CARRY_32b": {
+        "days": 365,
+        "net_pct": 1.08,
+        "cagr_pct": 1.08,
+        "dPF": 1.72,
+        "SR_NW": 2.34,
+        "daily_DD": -0.21,
+        "calmar": 5.11,
+        "M_pos": "6/12",
+        "BTCr": -0.123
+      },
+      "CARRY_16bVIP": {
+        "days": 365,
+        "net_pct": 1.64,
+        "cagr_pct": 1.64,
+        "dPF": 2.676,
+        "SR_NW": 3.62,
+        "daily_DD": -0.15,
+        "calmar": 11.01,
+        "M_pos": "7/12",
+        "BTCr": -0.145
+      },
+      "CARRY_40bLag": {
+        "days": 365,
+        "net_pct": 0.79,
+        "cagr_pct": 0.79,
+        "dPF": 1.453,
+        "SR_NW": 1.66,
+        "daily_DD": -0.27,
+        "calmar": 2.91,
+        "M_pos": "5/12",
+        "BTCr": -0.113
+      },
+      "PM_CTA1_CARRY1_32b": {
+        "days": 365,
+        "net_pct": 22.02,
+        "cagr_pct": 22.02,
+        "dPF": 1.215,
+        "SR_NW": 1.3,
+        "daily_DD": -7.82,
+        "calmar": 2.82,
+        "M_pos": "8/12",
+        "BTCr": -0.194
+      },
+      "PM_CTA1_CARRY1_16bVIP": {
+        "days": 365,
+        "net_pct": 22.69,
+        "cagr_pct": 22.69,
+        "dPF": 1.222,
+        "SR_NW": 1.33,
+        "daily_DD": -7.75,
+        "calmar": 2.93,
+        "M_pos": "8/12",
+        "BTCr": -0.194
+      },
+      "PM_STRESS_20b5m_40b1h": {
+        "days": 365,
+        "net_pct": 19.77,
+        "cagr_pct": 19.77,
+        "dPF": 1.194,
+        "SR_NW": 1.18,
+        "daily_DD": -8.1,
+        "calmar": 2.44,
+        "M_pos": "8/12",
+        "BTCr": -0.192
+      },
+      "PM_LIVE_V12_CARRY1_32b": {
+        "days": 365,
+        "net_pct": 15.59,
+        "cagr_pct": 15.59,
+        "dPF": 1.195,
+        "SR_NW": 1.18,
+        "daily_DD": -6.66,
+        "calmar": 2.34,
+        "M_pos": "8/12",
+        "BTCr": -0.164
+      }
+    },
+    "DEV_22m": {
+      "corr_cta_carry": -0.021,
+      "carry_32b_detail": {
+        "days": 668,
+        "net_pct": 8.7,
+        "ann_pct": 4.66,
+        "basis_pnl_pct": 0.07,
+        "fund_pnl_pct": 9.58,
+        "fee_pct": -0.95,
+        "dPF": 5.391,
+        "SR_NW": 3.67,
+        "sH1": 4.44,
+        "sH2": 4.97,
+        "DD1h": -0.41,
+        "calmar": 11.45,
+        "M_pos": "18/22",
+        "avg_gross": 0.64,
+        "n_trades": 35,
+        "n_delists": 0
+      },
+      "CTA_L1_12b": {
+        "days": 668,
+        "net_pct": 50.98,
+        "cagr_pct": 25.25,
+        "dPF": 1.261,
+        "SR_NW": 1.69,
+        "daily_DD": -7.74,
+        "calmar": 3.26,
+        "M_pos": "16/22",
+        "BTCr": -0.285
+      },
+      "CARRY_32b": {
+        "days": 668,
+        "net_pct": 8.7,
+        "cagr_pct": 4.66,
+        "dPF": 5.391,
+        "SR_NW": 3.67,
+        "daily_DD": -0.21,
+        "calmar": 22.54,
+        "M_pos": "18/22",
+        "BTCr": -0.126
+      },
+      "CARRY_16bVIP": {
+        "days": 668,
+        "net_pct": 9.2,
+        "cagr_pct": 4.92,
+        "dPF": 6.782,
+        "SR_NW": 3.9,
+        "daily_DD": -0.15,
+        "calmar": 32.92,
+        "M_pos": "19/22",
+        "BTCr": -0.124
+      },
+      "CARRY_40bLag": {
+        "days": 668,
+        "net_pct": 8.46,
+        "cagr_pct": 4.54,
+        "dPF": 4.817,
+        "SR_NW": 3.54,
+        "daily_DD": -0.25,
+        "calmar": 17.93,
+        "M_pos": "17/22",
+        "BTCr": -0.13
+      },
+      "PM_CTA1_CARRY1_32b": {
+        "days": 668,
+        "net_pct": 64.12,
+        "cagr_pct": 31.09,
+        "dPF": 1.319,
+        "SR_NW": 2.0,
+        "daily_DD": -7.6,
+        "calmar": 4.09,
+        "M_pos": "16/22",
+        "BTCr": -0.291
+      },
+      "PM_CTA1_CARRY1_16bVIP": {
+        "days": 668,
+        "net_pct": 64.87,
+        "cagr_pct": 31.41,
+        "dPF": 1.322,
+        "SR_NW": 2.02,
+        "daily_DD": -7.58,
+        "calmar": 4.14,
+        "M_pos": "16/22",
+        "BTCr": -0.291
+      },
+      "PM_STRESS_20b5m_40b1h": {
+        "days": 668,
+        "net_pct": 58.75,
+        "cagr_pct": 28.73,
+        "dPF": 1.295,
+        "SR_NW": 1.86,
+        "daily_DD": -7.8,
+        "calmar": 3.68,
+        "M_pos": "16/22",
+        "BTCr": -0.292
+      },
+      "PM_LIVE_V12_CARRY1_32b": {
+        "days": 668,
+        "net_pct": 49.6,
+        "cagr_pct": 24.62,
+        "dPF": 1.328,
+        "SR_NW": 2.01,
+        "daily_DD": -6.7,
+        "calmar": 3.68,
+        "M_pos": "16/22",
+        "BTCr": -0.284
+      }
+    },
+    "FWD_5m": {
+      "corr_cta_carry": 0.129,
+      "carry_32b_detail": {
+        "days": 156,
+        "net_pct": 1.24,
+        "ann_pct": 2.93,
+        "basis_pnl_pct": 0.02,
+        "fund_pnl_pct": 1.66,
+        "fee_pct": -0.43,
+        "dPF": 3.948,
+        "SR_NW": 9.48,
+        "sH1": 0.0,
+        "sH2": 9.48,
+        "DD1h": -0.08,
+        "calmar": 29.32,
+        "M_pos": "5/6",
+        "avg_gross": 0.69,
+        "n_trades": 13,
+        "n_delists": 0
+      },
+      "CTA_L1_12b": {
+        "days": 156,
+        "net_pct": 12.79,
+        "cagr_pct": 32.53,
+        "dPF": 1.35,
+        "SR_NW": 1.68,
+        "daily_DD": -7.19,
+        "calmar": 4.52,
+        "M_pos": "5/6",
+        "BTCr": 0.136
+      },
+      "CARRY_32b": {
+        "days": 156,
+        "net_pct": 1.24,
+        "cagr_pct": 2.93,
+        "dPF": 3.948,
+        "SR_NW": 9.48,
+        "daily_DD": -0.08,
+        "calmar": 29.32,
+        "M_pos": "5/6",
+        "BTCr": 0.141
+      },
+      "CARRY_16bVIP": {
+        "days": 156,
+        "net_pct": 1.46,
+        "cagr_pct": 3.45,
+        "dPF": 7.172,
+        "SR_NW": 13.26,
+        "daily_DD": -0.04,
+        "calmar": 34.48,
+        "M_pos": "6/6",
+        "BTCr": 0.091
+      },
+      "CARRY_40bLag": {
+        "days": 156,
+        "net_pct": 1.15,
+        "cagr_pct": 2.7,
+        "dPF": 3.269,
+        "SR_NW": 8.02,
+        "daily_DD": -0.1,
+        "calmar": 27.01,
+        "M_pos": "5/6",
+        "BTCr": 0.157
+      },
+      "PM_CTA1_CARRY1_32b": {
+        "days": 156,
+        "net_pct": 14.19,
+        "cagr_pct": 36.4,
+        "dPF": 1.39,
+        "SR_NW": 1.84,
+        "daily_DD": -6.96,
+        "calmar": 5.23,
+        "M_pos": "5/6",
+        "BTCr": 0.139
+      },
+      "PM_CTA1_CARRY1_16bVIP": {
+        "days": 156,
+        "net_pct": 14.43,
+        "cagr_pct": 37.08,
+        "dPF": 1.397,
+        "SR_NW": 1.86,
+        "daily_DD": -6.92,
+        "calmar": 5.36,
+        "M_pos": "5/6",
+        "BTCr": 0.137
+      },
+      "PM_STRESS_20b5m_40b1h": {
+        "days": 156,
+        "net_pct": 13.36,
+        "cagr_pct": 34.08,
+        "dPF": 1.365,
+        "SR_NW": 1.68,
+        "daily_DD": -7.67,
+        "calmar": 4.45,
+        "M_pos": "5/6",
+        "BTCr": 0.151
+      },
+      "PM_LIVE_V12_CARRY1_32b": {
+        "days": 156,
+        "net_pct": 11.97,
+        "cagr_pct": 30.27,
+        "dPF": 1.41,
+        "SR_NW": 1.85,
+        "daily_DD": -6.2,
+        "calmar": 4.88,
+        "M_pos": "5/6",
+        "BTCr": 0.126
+      }
+    }
+  },
+  "pooled_39m": {
+    "CTA_L1_12b": {
+      "days": 1189,
+      "net_pct": 105.57,
+      "cagr_pct": 24.76,
+      "dPF": 1.252,
+      "SR_NW": 1.53,
+      "daily_DD": -10.91,
+      "calmar": 2.27,
+      "M_pos": "29/56",
+      "BTCr": -0.2
+    },
+    "CARRY_32b": {
+      "days": 1189,
+      "net_pct": 11.24,
+      "cagr_pct": 3.32,
+      "dPF": 3.796,
+      "SR_NW": 3.29,
+      "daily_DD": -0.32,
+      "calmar": 10.32,
+      "M_pos": "29/56",
+      "BTCr": -0.1
+    },
+    "CARRY_16bVIP": {
+      "days": 1189,
+      "net_pct": 12.6,
+      "cagr_pct": 3.71,
+      "dPF": 5.356,
+      "SR_NW": 3.72,
+      "daily_DD": -0.15,
+      "calmar": 24.81,
+      "M_pos": "32/56",
+      "BTCr": -0.105
+    },
+    "CARRY_40bLag": {
+      "days": 1189,
+      "net_pct": 10.57,
+      "cagr_pct": 3.13,
+      "dPF": 3.297,
+      "SR_NW": 3.07,
+      "daily_DD": -0.43,
+      "calmar": 7.27,
+      "M_pos": "27/56",
+      "BTCr": -0.1
+    },
+    "PM_CTA1_CARRY1_32b": {
+      "days": 1189,
+      "net_pct": 128.67,
+      "cagr_pct": 28.91,
+      "dPF": 1.293,
+      "SR_NW": 1.74,
+      "daily_DD": -10.12,
+      "calmar": 2.86,
+      "M_pos": "29/56",
+      "BTCr": -0.204
+    },
+    "PM_CTA1_CARRY1_16bVIP": {
+      "days": 1189,
+      "net_pct": 131.48,
+      "cagr_pct": 29.39,
+      "dPF": 1.297,
+      "SR_NW": 1.76,
+      "daily_DD": -9.75,
+      "calmar": 3.01,
+      "M_pos": "29/56",
+      "BTCr": -0.204
+    },
+    "PM_STRESS_20b5m_40b1h": {
+      "days": 1189,
+      "net_pct": 115.53,
+      "cagr_pct": 26.58,
+      "dPF": 1.27,
+      "SR_NW": 1.6,
+      "daily_DD": -11.08,
+      "calmar": 2.4,
+      "M_pos": "29/56",
+      "BTCr": -0.202
+    },
+    "PM_LIVE_V12_CARRY1_32b": {
+      "days": 1189,
+      "net_pct": 93.62,
+      "cagr_pct": 22.49,
+      "dPF": 1.293,
+      "SR_NW": 1.71,
+      "daily_DD": -10.2,
+      "calmar": 2.2,
+      "M_pos": "29/56",
+      "BTCr": -0.19
+    }
+  },
+  "pooled_oos_17m": {
+    "CTA_L1_12b": {
+      "days": 521,
+      "net_pct": 36.15,
+      "cagr_pct": 24.13,
+      "dPF": 1.242,
+      "SR_NW": 1.37,
+      "daily_DD": -14.64,
+      "calmar": 1.65,
+      "M_pos": "13/56",
+      "BTCr": -0.122
+    },
+    "CARRY_32b": {
+      "days": 521,
+      "net_pct": 2.33,
+      "cagr_pct": 1.63,
+      "dPF": 2.209,
+      "SR_NW": 3.7,
+      "daily_DD": -0.21,
+      "calmar": 7.72,
+      "M_pos": "11/56",
+      "BTCr": -0.079
+    },
+    "CARRY_16bVIP": {
+      "days": 521,
+      "net_pct": 3.12,
+      "cagr_pct": 2.18,
+      "dPF": 3.553,
+      "SR_NW": 5.18,
+      "daily_DD": -0.15,
+      "calmar": 14.63,
+      "M_pos": "13/56",
+      "BTCr": -0.106
+    },
+    "CARRY_40bLag": {
+      "days": 521,
+      "net_pct": 1.95,
+      "cagr_pct": 1.36,
+      "dPF": 1.859,
+      "SR_NW": 2.94,
+      "daily_DD": -0.27,
+      "calmar": 4.99,
+      "M_pos": "10/56",
+      "BTCr": -0.07
+    },
+    "PM_CTA1_CARRY1_32b": {
+      "days": 521,
+      "net_pct": 39.33,
+      "cagr_pct": 26.16,
+      "dPF": 1.261,
+      "SR_NW": 1.46,
+      "daily_DD": -13.71,
+      "calmar": 1.91,
+      "M_pos": "13/56",
+      "BTCr": -0.124
+    },
+    "PM_CTA1_CARRY1_16bVIP": {
+      "days": 521,
+      "net_pct": 40.4,
+      "cagr_pct": 26.84,
+      "dPF": 1.268,
+      "SR_NW": 1.49,
+      "daily_DD": -13.35,
+      "calmar": 2.01,
+      "M_pos": "13/56",
+      "BTCr": -0.124
+    },
+    "PM_STRESS_20b5m_40b1h": {
+      "days": 521,
+      "net_pct": 35.76,
+      "cagr_pct": 23.89,
+      "dPF": 1.239,
+      "SR_NW": 1.33,
+      "daily_DD": -15.24,
+      "calmar": 1.57,
+      "M_pos": "13/56",
+      "BTCr": -0.119
+    },
+    "PM_LIVE_V12_CARRY1_32b": {
+      "days": 521,
+      "net_pct": 29.42,
+      "cagr_pct": 19.81,
+      "dPF": 1.252,
+      "SR_NW": 1.39,
+      "daily_DD": -12.44,
+      "calmar": 1.59,
+      "M_pos": "13/56",
+      "BTCr": -0.102
+    }
+  }
+}

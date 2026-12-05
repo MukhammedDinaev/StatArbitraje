@@ -7,6 +7,13 @@ name = "statarb"
 version = "0.1.0"
 description = "Causal Statistical Arbitrage Pairs Trading Research & Replay Framework for Binance Perpetual Futures"
 requires-python = ">=3.11"
+dependencies = [
+    "clickhouse-connect", "networkx", "numba", "numpy", "pandas>=2.2",
+    "polars", "pyarrow", "scikit-learn", "scipy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

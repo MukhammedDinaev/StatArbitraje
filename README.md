@@ -68,22 +68,17 @@ specs/                   # Spec-Driven Development hub (see specs/README.md)
 
 ## Reproduction
 
+[Пошаговая инструкция и готовое задание для субагента](REPRODUCE.md) · [Frozen PM2 DEV dataset](https://github.com/MukhammedDinaev/StatArbitraje/releases/tag/pm2-repro-v1) · [Published portfolio results](reference/phase12_portfolio_oos_exam.json)
+
+From a clean checkout of release `pm2-repro-v1`, use Python 3.12. The source and release assets are publicly downloadable.
+
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-
-# 1. Configure ClickHouse credentials in local .env (never committed)
-#    CH_HOST=... CH_PORT=... CH_USER=... CH_PASSWORD=...
-
-# 2. Download local parquet panels into data/ (gitignored)
-PYTHONPATH=src .venv/bin/python scripts/phase0_download.py
-PYTHONPATH=src .venv/bin/python scripts/phase5e_download_hist_2022_2024.py
-
-# 3. Run full test suite (31 tests: causality, replay parity, independent ledger)
-.venv/bin/pytest -v
-
-# 4. Run full 39-month CTA audit export & 2-sleeve PM2 blind OOS exam
-PYTHONPATH=src:scripts .venv/bin/python scripts/export_audit_bundle.py
-PYTHONPATH=src:scripts .venv/bin/python scripts/phase12_portfolio_oos_exam.py
+.venv/bin/python -m pip install -r requirements-pm2.txt
+.venv/bin/python -m pip install --no-deps -e .
+.venv/bin/python scripts/fetch_pm2_dev.py
+.venv/bin/python scripts/reproduce_pm2_dev.py
+STATARB_DATA_DIR="$PWD/data/pm2-dev-v1" .venv/bin/python -m pytest -q
 ```
+
+The released market inputs cover warmup and DEV. The runner recalculates both sleeves and matches the net monthly returns for all 22 DEV months. For HIST and FWD use the archived Phase 12 results. Their reported portfolio drawdowns are measured at daily closes.

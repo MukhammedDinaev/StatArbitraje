@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 import clickhouse_connect
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "data"
+DATA_DIR = Path(os.environ.get("STATARB_DATA_DIR") or ROOT / "data").expanduser().resolve()
 
 
 def _load_kv(path: Path, *, overwrite: bool = False) -> None:

@@ -1,0 +1,103 @@
+{
+  "assets": {
+    "pm2-dev-5m-close.zip": {
+      "bytes": 224485543,
+      "files": {
+        "panels/5m/close.npy": "afe454e264ee0bbf5692510a46a728c16e571d5af312777eaf99d09edc225ae0"
+      },
+      "sha256": "f94fe66981b14d6eb599d03e47279c6e548f7c19924b05b51b572add4cc95829"
+    },
+    "pm2-dev-5m-high.zip": {
+      "bytes": 222107847,
+      "files": {
+        "panels/5m/high.npy": "b2675479e077ef474f45b49a8a2c4802d4d35b0fd7066d737dff5f846134d09b"
+      },
+      "sha256": "8f4f1af07c61eb2ede742f7553881facdf5c57b73c4bc45c7e1ddd054978cf3a"
+    },
+    "pm2-dev-5m-low.zip": {
+      "bytes": 222117831,
+      "files": {
+        "panels/5m/low.npy": "660cf1a6652c6482d528f5db35d2a3e23ff2805e4bac8f6209b463b24e765b0c"
+      },
+      "sha256": "e4fecd3ed9c5fa19e94f9c0c5fbbebaa16eaa34a389c61852411de1acdf1a484"
+    },
+    "pm2-dev-5m-open.zip": {
+      "bytes": 224334349,
+      "files": {
+        "panels/5m/open.npy": "09fc946c85fea98cf1966e4bd6ef2a7997ba2101e20595ac78e0ba63563ae0b4"
+      },
+      "sha256": "ad23ca84ce80795a7e7b4563cceb7acde274a40356fe3979cc7892f0f2afb48a"
+    },
+    "pm2-dev-5m-qv.zip": {
+      "bytes": 288940880,
+      "files": {
+        "panels/5m/qv.npy": "02618ad98a0f7d5757a4b12bc826856396bf27aee5a0e286b974eecd8d4f76f5"
+      },
+      "sha256": "ee4ae2d60a6eb6916fe57f1fe1c001af4c404d000435d66834ad77bc8f92d244"
+    },
+    "pm2-dev-grid-funding.zip": {
+      "bytes": 4570281,
+      "files": {
+        "meta/phase0_audit.json": "1045c893fbf87d6fee4ac3c9ab7caa8e7ebeea5c07772a49c49b016b3566460e",
+        "panels/5m/first_valid_5m.npy": "0bcef3b6d3d62e8e01aa622204f4596d51271602fd7cdc935686b2457977cf46",
+        "panels/5m/last_valid_5m.npy": "7a19fc4bb02650af0bd9719704d0d2ff31f43d6c48c3f53bd51b5e0ced59dc31",
+        "panels/5m/symbols.json": "645e313a9348b70385b914e084eef09b3795a92eeca5bf0e412b6908c982b83a",
+        "panels/5m/ts_ms.npy": "2316e5db727eedbcea010f6cb995f162b0c046f6c50c02399a6334624487e9a1",
+        "raw_monthly/funding_rate.parquet": "b7d0a456b6b31607e398aa0acf7183d35291b898afa38a753bd2495ed7bbdd03"
+      },
+      "sha256": "ad7bc89896c1cf93c8d667abcbc78abdffca788a5967a8523ff2d5dae1d0daf7"
+    },
+    "pm2-dev-hourly-1.zip": {
+      "bytes": 86713044,
+      "files": {
+        "panels/1h/bar_count.npy": "4a1f5bc4ed656a64f9a59a48c91f10efa163ce233a203b6384f00e5a823894dc",
+        "panels/1h/basis_last.npy": "daed7265fe460fde2443221fcd86214c9cc10e1fc20ebe962e033a6d4da4ef93",
+        "panels/1h/basis_mean.npy": "23a37b7f99603c3d4ed47b7b4228d9b60d3f9b1da65630f9b7b6a47362bb3819",
+        "panels/1h/close.npy": "ac8eaf2418a288b54b8ae3aa0d9e1bba4cce74e7575d57e43d25feef4ff567ff",
+        "panels/1h/high.npy": "35587af6c60b8d2723730b9bc42d8308fe6a317bed519bac85abf10f25e86bee",
+        "panels/1h/in_tier_a.npy": "163e2e3ad9e505516b6f48525023c6c15747f0f7f23bdd5b1a375c5d4c8e0e58"
+      },
+      "sha256": "bfa296ae645f1845b94d596b0450c327404d1027052aa54700e0564c100cec2e"
+    },
+    "pm2-dev-hourly-2.zip": {
+      "bytes": 112707921,
+      "files": {
+        "panels/1h/in_tier_b.npy": "0a13cca929a631aad5d41259e80df2cfa7f955c9c9523568f8540a068bcc27cf",
+        "panels/1h/low.npy": "39e18984cffc164cc193658d7354709ea5d6163cf0525522831ffd3d6f5487a1",
+        "panels/1h/ls_global_cnt.npy": "efa36060524cf157453edd4ccc948d986bb49933ef48cbb886334025ad8264f0",
+        "panels/1h/ls_taker.npy": "a8ecb33ffd8b13b88597fc63b27318639e80a6369a68a83b6035a4f59ff8e709",
+        "panels/1h/ls_top_pos.npy": "63c7f64f773ac227342508be78f8fd52bf3601ba0ba7e1c57e1ec23b8e449aec",
+        "panels/1h/oi_contracts.npy": "e91bb6073073bfda8ce8f7829ac40685394f630d500345a920c18c0d920a391b"
+      },
+      "sha256": "b4b2fbbc148083c6f16631395600ba82bc3469510c777a66bd1a4ce1f1bfeac3"
+    },
+    "pm2-dev-hourly-3.zip": {
+      "bytes": 133526685,
+      "files": {
+        "panels/1h/oi_value.npy": "02ea968a761d2821edf997b1d6316baec22956925a9d4af4b98621f4577acf7a",
+        "panels/1h/open.npy": "1066bcc81725efd7aa20e34133844d8731b2985dafc36e47678f63e1ba04c6fc",
+        "panels/1h/qv.npy": "2422db0e6f0eb08d9cebc54694a91aa38554d93bef8c60015bcc7b973399077c",
+        "panels/1h/rolling_30d_daily_qv.npy": "0cea1380b8f85587a312bb070ef16bcd32ebb215e6a1392d4d5a2edca188bbbe",
+        "panels/1h/spot_close.npy": "7ac76adc4656ef710c374fbf5d0bb2dd5e870a1bde93292ada02182e2638db1e",
+        "panels/1h/spot_qv.npy": "4eb0d1b5880f8b2a5dafbe86761560c77b0284749a95a03205b8417a335557a1"
+      },
+      "sha256": "33823e018a7a0ac6a3ba1840aa4fc653f86d9802e4148186f291b05097b0a7e3"
+    },
+    "pm2-dev-hourly-4.zip": {
+      "bytes": 65495498,
+      "files": {
+        "panels/1h/spot_tb_qv.npy": "d4c637659f871e682ca8db2beb97e2aad27989dde7c405886f2d7f6aeac8d800",
+        "panels/1h/symbols.json": "645e313a9348b70385b914e084eef09b3795a92eeca5bf0e412b6908c982b83a",
+        "panels/1h/tb_qv.npy": "8d0b995e77d7d960626766a0369634ad31549ef236f55c87903da51b61373938",
+        "panels/1h/trades.npy": "5db772ab79a21011391c3845577f0be91d40792277c3b79424fe3fa92c9adbdc",
+        "panels/1h/ts_ms.npy": "56c8f5c44ab26e09f894ca7e912b3f14e249184878efaefa8b188c50fcfd4e1d"
+      },
+      "sha256": "1e08ffba00a822e02b0d82afd50c2a4eaa3c31f7826209fef76902e9a7de8ad6"
+    }
+  },
+  "dev_start_utc": "2024-09-01",
+  "end_exclusive_utc": "2026-07-01",
+  "repository": "MukhammedDinaev/StatArbitraje",
+  "tag": "pm2-repro-v1",
+  "warmup_start_utc": "2024-07-01"
+}
