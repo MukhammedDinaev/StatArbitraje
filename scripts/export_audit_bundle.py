@@ -31,8 +31,10 @@ BUNDLE_DIR = ROOT_DIR / "audit_bundle"
 
 
 def _daily_series(eq_5m: np.ndarray, ts_5m: np.ndarray, *, compounded: bool) -> pd.Series:
+    """Exact daily PnL/return series INCLUDING Day 0 relative to initial equity 1.0."""
     s = pd.Series(eq_5m, index=pd.to_datetime(ts_5m, unit="ms", utc=True)).resample("1D").last().dropna()
-    return s.pct_change().dropna() if compounded else s.diff().dropna()
+    prev = s.shift(1).fillna(1.0)
+    return (s / prev - 1.0) if compounded else (s - prev)
 
 
 def _honest_dd(eq_5m: np.ndarray, *, compounded: bool) -> float:
@@ -131,6 +133,9 @@ def main() -> None:
 
         ts_5m = r_v2_add["ts_5m"]
         btc_5m = p5.close[st5:st5 + len(ts_5m), btc_idx].astype(np.float64)
+        btc_d = pd.Series(btc_5m, index=pd.to_datetime(ts_5m, unit="ms", utc=True)).resample("1D").last().dropna()
+        btc_prev = btc_d.shift(1).fillna(float(p5.open[st5, btc_idx]))
+        btc_ret_d = btc_d / btc_prev - 1.0
 
         df_era = pd.DataFrame({
             "v2_add_12b": _daily_series(r_v2_add["eq_5m"], ts_5m, compounded=False),
@@ -141,7 +146,7 @@ def main() -> None:
             "v2_vol12_comp_12b": _daily_series(r_v2_v12["eq_5m"], ts_5m, compounded=True),
             "v1_add_12b": _daily_series(r_v1_add["eq_5m"], ts_5m, compounded=False),
             "v2_plus_add_12b": _daily_series(r_vp_add["eq_5m"], ts_5m, compounded=False),
-            "btc_ret": pd.Series(btc_5m, index=pd.to_datetime(ts_5m, unit="ms", utc=True)).resample("1D").last().pct_change().dropna(),
+            "btc_ret": btc_ret_d,
         }).dropna()
         df_era.insert(0, "era", tag)
         df_era.index.name = "date_utc"

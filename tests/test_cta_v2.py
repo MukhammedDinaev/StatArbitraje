@@ -96,3 +96,72 @@ def test_cta_v2_compounded_future_scramble_and_binance_funding_proxy() -> None:
     b_vals = np.array([-0.005, 0.0, 0.0001, 0.005], dtype=np.float64)
     f_8h = b_vals + np.clip(0.0001 - b_vals, -0.0005, 0.0005)
     np.testing.assert_allclose(f_8h, np.array([-0.0045, 0.0001, 0.0001, 0.0045]), rtol=0.0, atol=1e-12)
+
+
+def test_cta_v2_entry_lag_5m_future_scramble_and_independent_ledger() -> None:
+    """Verify ZERO lookahead when `entry_lag_5m=1` AND independent 5m event-driven ledger parity."""
+    p1_full = load_panel_1h("dev")
+    p5_full = load_panel_5m("dev", mmap=True)
+    n_h = p1_full.dev_start_idx + 120
+    cut_h = p1_full.dev_start_idx + 60
+    k_check = (cut_h - p1_full.dev_start_idx) * 12
+
+    p1_a, p5_a = _slice_panels(p1_full, p5_full, n_h)
+    p1_b, p5_b = _scramble_after(p1_a, p5_a, cut_h)
+    m_a = compute_micro_features(p1_a)
+    m_b = compute_micro_features(p1_b)
+
+    # 1. entry_lag_5m=1 must have ZERO lookahead (even on the bar right before cut_h!)
+    rl_a = run_frozen_cta_v2_core(p1_a, p5_a, m_a, None, entry_lag_5m=1, compounded=True, use_exact_funding=False)
+    rl_b = run_frozen_cta_v2_core(p1_b, p5_b, m_b, None, entry_lag_5m=1, compounded=True, use_exact_funding=False)
+    assert float(np.max(np.abs(rl_a["eq_5m"][:k_check] - rl_b["eq_5m"][:k_check]))) == 0.0
+
+    # 2. Independent 5m event-driven ledger check (does NOT call `run_cta_5m_sim` to verify fills/MTM)
+    r_sim = run_frozen_cta_v2_core(
+        p1_a, p5_a, m_a, None,
+        entry_lag_5m=1, compounded=True, use_exact_funding=False, log_rebalances=True,
+    )
+    start_t5 = p1_a.dev_start_idx * 12
+    n_5m = len(r_sim["eq_5m"])
+    sym_to_j = p1_a.sym_to_idx
+    ts_to_trades: dict[int, list[dict]] = {}
+    for row in r_sim["rebalance_log"]:
+        ts_to_trades.setdefault(int(row["ts_ms"]), []).append(row)
+
+    eq = 1.0
+    qty = np.zeros(len(p1_a.symbols), dtype=np.float64)
+    lm = np.zeros(len(p1_a.symbols), dtype=np.float64)
+    indep_eq = np.empty(n_5m, dtype=np.float64)
+    for k in range(n_5m):
+        t5 = start_t5 + k
+        ts_k = int(p5_a.ts_ms[t5])
+        # Apply logged trades at bar open
+        if ts_k in ts_to_trades:
+            o_row = p5_a.open[t5]
+            oi = np.flatnonzero(qty != 0.0)
+            if len(oi):
+                po = o_row[oi].astype(np.float64)
+                v = np.isfinite(po) & (po > 0.0)
+                if np.any(v):
+                    eq += float((qty[oi[v]] * (po[v] - lm[oi[v]])).sum())
+                    lm[oi[v]] = po[v]
+            for tr in ts_to_trades[ts_k]:
+                j = sym_to_j[tr["symbol"]]
+                p = float(o_row[j])
+                dv = float(tr["trade_notional"])
+                eq -= abs(dv) * 6e-4
+                qty[j] = 0.0 if tr["target_weight"] == 0.0 else (qty[j] + dv / p)
+                lm[j] = p
+        # Mark to 5m bar close
+        c_row = p5_a.close[t5]
+        oi = np.flatnonzero(qty != 0.0)
+        if len(oi):
+            pc = c_row[oi].astype(np.float64)
+            v = np.isfinite(pc) & (pc > 0.0)
+            if np.any(v):
+                eq += float((qty[oi[v]] * (pc[v] - lm[oi[v]])).sum())
+                lm[oi[v]] = pc[v]
+        indep_eq[k] = eq
+
+    # Independent 5m ledger matches `run_cta_5m_sim` within rounding tolerance of logged trade_notional (1e-5)
+    np.testing.assert_allclose(indep_eq, r_sim["eq_5m"], rtol=0.0, atol=2e-4)

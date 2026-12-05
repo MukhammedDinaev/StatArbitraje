@@ -225,6 +225,7 @@ def run_cta_5m_sim(
     equity = 1.0
     qty = np.zeros(n_sym, dtype=np.float64)
     last_mark = np.zeros(n_sym, dtype=np.float64)
+    missing_streak = np.zeros(n_sym, dtype=np.int32)
     fee_rate = cfg.fee_side_bps * 1e-4
     delist_f = cfg.delist_penalty_bps * 1e-4
 
@@ -236,6 +237,10 @@ def run_cta_5m_sim(
     gross_hist = []
     net_exp_hist = []
     rebalance_log: list[dict[str, Any]] = []
+
+    pending_trade_t5: int = -1
+    pending_target_w: np.ndarray | None = None
+    pending_sig_h: int = -1
 
     def _mark_all(p_row: np.ndarray) -> None:
         nonlocal equity, tot_gr
@@ -258,41 +263,94 @@ def run_cta_5m_sim(
             t5 = h * 12 + sub
             if t5 >= end_t5:
                 break
-            _mark_all(panel_5m.close[t5])
-            # Causal delisting guard
-            for j in np.flatnonzero(qty != 0.0):
-                lv = int(panel_5m.last_valid_5m[j])
-                if lv < end_t5 - 1 and t5 >= lv:
-                    notl = abs(qty[j] * last_mark[j])
-                    f = notl * (fee_rate + delist_f)
+
+            # 1. Exact historical funding at the open of each new hour `h > start_h`
+            if sub == 0 and h > start_h and cfg.use_exact_funding and np.any(qty != 0.0) and h < n_1h:
+                _mark_all(panel_5m.open[t5])
+                oi = np.flatnonzero(qty != 0.0)
+                ts_cur = int(panel_1h.ts_ms[h])
+                if funding_mat is not None and cfg.funding_start_ms <= ts_cur < cfg.funding_end_ms:
+                    fr = funding_mat[h, oi]
+                else:
+                    b_raw = panel_1h.basis_mean[h - 1, oi].astype(np.float64)
+                    b_raw = np.where(np.isfinite(b_raw), np.clip(b_raw, -0.02, 0.02), 0.0)
+                    # True Binance perp funding formula (matches microstructure.py:126):
+                    # F_8h = basis + clip(0.0001 - basis, -0.0005, +0.0005), amortized per 1h.
+                    fr = (b_raw + np.clip(0.0001 - b_raw, -0.0005, 0.0005)) / 8.0
+                f_sum = float((-qty[oi] * last_mark[oi] * fr).sum())
+                equity += f_sum
+                tot_fnd += f_sum
+
+            # 2. Execute pending rebalance strictly at its scheduled 5m bar open (zero lookahead for any entry_lag_5m >= 0)
+            if pending_target_w is not None and t5 == pending_trade_t5:
+                open_row = panel_5m.open[t5]
+                _mark_all(open_row)
+                base_eq = max(equity, 0.1) if cfg.compounded else 1.0
+                target_notl = pending_target_w * base_eq
+                deadband_notl = cfg.min_trade_delta * base_eq
+                cur_val = qty * last_mark
+                ts_exec_ms = int(panel_5m.ts_ms[t5]) if log_rebalances else 0
+                for j in range(n_sym):
+                    tw_notl = float(target_notl[j])
+                    cv = float(cur_val[j])
+                    if tw_notl == 0.0 and cv == 0.0:
+                        continue
+                    p = float(open_row[j])
+                    if not (math.isfinite(p) and p > 0.0):
+                        continue
+                    dv = tw_notl - cv
+                    if tw_notl != 0.0 and cv != 0.0 and (tw_notl * cv > 0.0) and abs(dv) < deadband_notl:
+                        continue
+                    f = abs(dv) * fee_rate
                     equity -= f
                     tot_fee += f
-                    tot_turn += notl
-                    qty[j] = 0.0
-                    n_delists += 1
+                    tot_turn += abs(dv)
+                    qty[j] = 0.0 if tw_notl == 0.0 else (qty[j] + dv / p)
+                    last_mark[j] = p
+                    missing_streak[j] = 0
+                    if log_rebalances:
+                        s_val = float(signal_1h[pending_sig_h, j])
+                        rebalance_log.append({
+                            "ts_ms": ts_exec_ms,
+                            "symbol": panel_1h.symbols[j],
+                            "signal_s": round(s_val if math.isfinite(s_val) else 0.0, 5),
+                            "target_weight": round(float(pending_target_w[j]), 5),
+                            "exec_price_open": round(p, 6),
+                            "trade_notional": round(dv, 5),
+                            "fee_frac": round(f, 6),
+                        })
+                pending_target_w = None
+                pending_trade_t5 = -1
+                pending_sig_h = -1
+
+            # 3. Mark open positions to 5m bar close
+            close_row = panel_5m.close[t5]
+            _mark_all(close_row)
+
+            # 4. Strictly causal delisting / halt guard (no future `last_valid_5m` lookup):
+            #    if an open position has 12 consecutive missing 5m bars (1h halt/delist), force-exit with penalty.
+            for j in np.flatnonzero(qty != 0.0):
+                pc = float(close_row[j])
+                if math.isfinite(pc) and pc > 0.0:
+                    missing_streak[j] = 0
+                else:
+                    missing_streak[j] += 1
+                    if missing_streak[j] >= 12:
+                        notl = abs(qty[j] * last_mark[j])
+                        f = notl * (fee_rate + delist_f)
+                        equity -= f
+                        tot_fee += f
+                        tot_turn += notl
+                        qty[j] = 0.0
+                        missing_streak[j] = 0
+                        n_delists += 1
+
             eq_5m[t5 - start_t5] = equity
 
         exec_t5 = (h + 1) * 12
         trade_t5 = exec_t5 + cfg.entry_lag_5m
         if exec_t5 >= end_t5:
             break
-
-        # Exact historical funding (with true Binance basis formula fallback outside funding_rate window)
-        if cfg.use_exact_funding and np.any(qty != 0.0) and (h + 1) < n_1h:
-            _mark_all(panel_5m.open[exec_t5])
-            oi = np.flatnonzero(qty != 0.0)
-            ts_next = int(panel_1h.ts_ms[h + 1])
-            if funding_mat is not None and cfg.funding_start_ms <= ts_next < cfg.funding_end_ms:
-                fr = funding_mat[h + 1, oi]
-            else:
-                b_raw = panel_1h.basis_mean[h, oi].astype(np.float64)
-                b_raw = np.where(np.isfinite(b_raw), np.clip(b_raw, -0.02, 0.02), 0.0)
-                # True Binance perp funding formula (matches microstructure.py:126):
-                # F_8h = basis + clip(0.0001 - basis, -0.0005, +0.0005), amortized per 1h.
-                fr = (b_raw + np.clip(0.0001 - b_raw, -0.0005, 0.0005)) / 8.0
-            f_sum = float((-qty[oi] * last_mark[oi] * fr).sum())
-            equity += f_sum
-            tot_fnd += f_sum
 
         if (h - start_h - cfg.rebal_phase_h) % cfg.rebalance_h != 0 or trade_t5 >= end_t5:
             continue
@@ -339,8 +397,8 @@ def run_cta_5m_sim(
                     denom_vol = max(p_vol_ann, full_vol_ann * max(float(np.mean(np.abs(s_vec))), 0.15), 0.08)
                     scale = cfg.target_vol_ann / denom_vol
                     w_scaled = w_raw * scale
-                    # Cap individual coin weights (except top_n <= 2)
-                    if len(univ) > 2:
+                    # Cap individual coin weights unconditionally for multi-asset portfolios (top_n > 1)
+                    if cfg.top_n > 1:
                         w_scaled = np.clip(w_scaled, -cfg.max_coin_weight, cfg.max_coin_weight)
                     # Cap total gross leverage
                     g_tot = float(np.abs(w_scaled).sum())
@@ -351,41 +409,10 @@ def run_cta_5m_sim(
         gross_hist.append(float(np.abs(target_w).sum()))
         net_exp_hist.append(float(target_w.sum()))
 
-        # Execute trades at open[trade_t5] (01/05/09/13/17/21 UTC for phase=0, rebal=4h)
-        open_row = panel_5m.open[trade_t5]
-        _mark_all(open_row)
-        base_eq = max(equity, 0.1) if cfg.compounded else 1.0
-        target_notl = target_w * base_eq
-        deadband_notl = cfg.min_trade_delta * base_eq
-        cur_val = qty * last_mark
-        ts_exec_ms = int(panel_5m.ts_ms[trade_t5]) if log_rebalances else 0
-        for j in range(n_sym):
-            tw_notl = float(target_notl[j])
-            cv = float(cur_val[j])
-            if tw_notl == 0.0 and cv == 0.0:
-                continue
-            p = float(open_row[j])
-            if not (math.isfinite(p) and p > 0.0):
-                continue
-            dv = tw_notl - cv
-            if tw_notl != 0.0 and cv != 0.0 and (tw_notl * cv > 0.0) and abs(dv) < deadband_notl:
-                continue
-            f = abs(dv) * fee_rate
-            equity -= f
-            tot_fee += f
-            tot_turn += abs(dv)
-            qty[j] = 0.0 if tw_notl == 0.0 else (qty[j] + dv / p)
-            last_mark[j] = p
-            if log_rebalances:
-                rebalance_log.append({
-                    "ts_ms": ts_exec_ms,
-                    "symbol": panel_1h.symbols[j],
-                    "signal_s": round(float(signal_1h[h, j]) if math.isfinite(float(signal_1h[h, j])) else 0.0, 5),
-                    "target_weight": round(float(target_w[j]), 5),
-                    "exec_price_open": round(p, 6),
-                    "trade_notional": round(dv, 5),
-                    "fee_frac": round(f, 6),
-                })
+        # Schedule rebalance execution strictly for 5m bar `trade_t5` (executed inside 5m loop above)
+        pending_trade_t5 = trade_t5
+        pending_target_w = target_w
+        pending_sig_h = h
 
     # Close at end
     _mark_all(panel_5m.close[end_t5 - 1])

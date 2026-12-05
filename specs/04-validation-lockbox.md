@@ -32,7 +32,7 @@
 - **Concentration:** `246` unique `leg_a` coins, `499` unique pairs out of `526` trades, `0` delist exits; `PF without top-3 coins = 1.400`, `PF without top-5 trades = 1.404` (funded).
 - **Deflated Sharpe Ratio (`M = 339` total Phase 2+3 tests):** `DSR = 0.8043` (no-fund), **`DSR = 0.6400`** (exact funding) — **early warning signal of multiple-testing inflation below 0.95**.
 - **`future_scramble == 0`:** `n_pre = 320`, `max_eq_5m_diff = 0.0`, `trades_bit_identical = True` (**PASS**).
-- **Full-DEV `batch == 5m event-driven replay`:** `526/526` trades, `max_eq_5m_diff = 0.00e+00`, exact column-by-column parity (**PASS**); independent raw-5m ledger audit `max_cost_bps_err = 0.005 bps`, `max_gross_bps_err = 0.24 bps` (pure 4-decimal rounding of logged `beta`), `max_concurrent_pairs_per_coin = 1`.
+- **Full-DEV `batch == 5m event-driven replay`:** `526/526` trades, `max_eq_5m_diff = 0.00e+00`, exact column-by-column parity; note: raw-5m independent ledger audit had `max_cost_bps_err = 0.005 bps`, `max_gross_bps_err = 0.24 bps` (due to 4-decimal rounding of logged `beta`, which exceeded the strict JSON tolerance flag `pass=false` in `phase4_dev_validation.json`), `max_concurrent_pairs_per_coin = 1`.
 
 ---
 
