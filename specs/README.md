@@ -56,6 +56,7 @@
 | Каузальные фичи 1h | `specs/00`, `specs/11` | `src/statarb/microstructure.py` | `tests/test_causal_no_leakage.py` |
 | Сигнал `All3_Slow4` & `CTA_V2_CORE` | `specs/11` | `src/statarb/cta_v2.py` | `tests/test_cta_v2.py` |
 | 5m MTM симулятор CTA (add + comp) | `specs/11` | `src/statarb/cta_engine.py` | `tests/test_cta_v2.py`, `test_path_ab_engines.py` |
+| Sleeve 2 `CARRY_MAJORS_V1` (1.0x PM) | `specs/13` | `src/statarb/carry_engine.py` | `tests/test_carry_engine.py` |
 | Online 5m → 1h replay parity | `specs/02`, `specs/11` | `src/statarb/replay.py` | `tests/test_cta_v2.py`, `test_replay_parity.py` |
-| Экспорт аудит-пакета | `specs/11` | `scripts/export_audit_bundle.py` | `audit_bundle/robustness_summary.json` |
-| Paper / Live Execution Bot | `specs/12` (`DRAFT`) | *(не реализовано до утверждения `specs/12`)* | *(будет в `tests/test_live_execution.py`)* |
+| Экспорт аудит-пакета & OOS `PM2` | `specs/11`, `specs/13` | `scripts/export_audit_bundle.py`, `phase12_portfolio_oos_exam.py` | `audit_bundle/robustness_summary.json` |
+| Paper / Live Execution Bot (`PM2`) | `specs/12` (`DRAFT`) | *(не реализовано до утверждения `specs/12`)* | *(будет в `tests/test_live_execution.py`)* |

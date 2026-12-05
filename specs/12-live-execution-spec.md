@@ -1,18 +1,21 @@
-# Spec 12 — Paper & Live Execution Service для `CTA_V2_CORE` (`L1`)
+# Spec 12 — Paper & Live Execution Service для 2-рукавного портфеля `PM2` (`CTA_V2_CORE + CARRY_MAJORS_V1`)
 
 - **Status:** `DRAFT` (следующий этап после внешнего квант-аудита `audit_bundle/`)
-- **Depends On:** [11-cta-v2-canonical-spec.md](11-cta-v2-canonical-spec.md) (`FROZEN`)
-- **Target Exchange:** Binance USDT-M Perpetual Futures (Cross / Portfolio Margin, `One-Way Mode`)
+- **Depends On:** [11-cta-v2-canonical-spec.md](11-cta-v2-canonical-spec.md) (`FROZEN`), [13-orthogonal-sleeves-research-spec.md](13-orthogonal-sleeves-research-spec.md) (`FROZEN`)
+- **Target Exchange:** Binance Unified / Portfolio Margin (Spot + USDT-M Perpetual Futures, `One-Way Mode`, **ZERO USDT borrowing**)
 - **Planned Code Location:** `src/statarb/live/` + `tests/test_live_execution.py`
 
 ---
 
 ## 1. Цель и Scope
 
-Построить минималистичный, детерминированный, отказоустойчивый сервис исполнения стратегии `CTA_V2_CORE` (`L1: All3_Slow4 + DB 2.0%`), который:
-1. Использует **ровно ту же чистую функцию сигнала** `compute_all3_slow4_signal` и логику расчёта весов из `src/statarb/cta_v2.py` / `cta_engine.py` (ноль дублирования математики).
-2. Сначала работает в режиме **`PAPER`** (30 дней) с записью виртуальных ордеров по реальному стакану/открытию свечи и ежедневной сверкой с offline replay.
-3. После прохождения критериев приёмки переключается в **`LIVE`** с жёсткими аппаратными риск-лимитами и kill-switch.
+Построить минималистичный, детерминированный, отказоустойчивый сервис исполнения 2-рукавного портфеля **`PM2`** (`1.0x CTA_V2_CORE` + `1.0x CARRY_MAJORS_V1`), который:
+1. Использует **ровно те же чистые функции** `compute_all3_slow4_signal` (`src/statarb/cta_v2.py`) и `compute_causal_implied_carry_ann` (`src/statarb/carry_engine.py`) — ноль дублирования математики.
+2. Работает по двум независимым расписаниям на общем счёте Portfolio Margin:
+   - **Sleeve 1 (`CTA_V2_CORE / L1`):** каждые `4h` (`01/05/09/13/17/21 UTC`), `target_vol_ann = 0.12`, `max_coin_weight = 0.30`, `max_gross_leverage = 1.25`.
+   - **Sleeve 2 (`CARRY_MAJORS_V1`):** раз в неделю (`168h`), `1.0x` unlevered (`max_gross = 1.00`, `max_coin_weight = 0.20`, `spot_qv >= $100M` вход / `< $50M` выход, `|basis| <= 1.5%`, только входы/выходы без дрифт-ребаланса).
+3. Сначала работает в режиме **`PAPER`** (30 дней) с записью виртуальных ордеров по реальному стакану/открытию свечи и ежедневной сверкой с offline replay.
+4. После прохождения критериев приёмки переключается в **`LIVE`** с жёсткими аппаратными риск-лимитами и kill-switch.
 
 **НЕ входит в v1 сервиса:** HFT/maker execution, сложный TWAP/VWAP роутинг (средний дневной оборот стратегии всего `0.11–0.18x` от капитала, размер тикета в `Top-10 Tier A` легко переваривается лимит-IOC / market ордером).
 
