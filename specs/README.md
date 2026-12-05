@@ -43,6 +43,7 @@
 | `10` | [10-carbon-audit-report.md](10-carbon-audit-report.md) | `FROZEN` | Полный отчёт независимого аудита Carbon High (найденные баги + доказательство преимущества `L1`) |
 | `11` | **[11-cta-v2-canonical-spec.md](11-cta-v2-canonical-spec.md)** | **`FROZEN`** | **Каноническая спецификация финальной стратегии `CTA_V2_CORE` (`L1: All3_Slow4 + DB 2.0%`)** |
 | `12` | **[12-live-execution-spec.md](12-live-execution-spec.md)** | **`DRAFT`** | **Спецификация следующего этапа: Paper & Live Execution Service на Binance USDT-M Futures** |
+| `13` | **[13-orthogonal-sleeves-research-spec.md](13-orthogonal-sleeves-research-spec.md)** | **`FROZEN`** | **Sleeve 2 (`CARRY_MAJORS_V1`, 1.0x Spot-Perp Portfolio Margin) + портфель с `CTA_V2_CORE` (`GO` на слепом OOS)** |
 
 ---
 
