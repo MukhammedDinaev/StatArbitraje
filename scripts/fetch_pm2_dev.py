@@ -1,9 +1,11 @@
 """Install or verify the public DEV snapshot with the Python standard library."""
 import argparse
 import hashlib
+import http.client
 import json
 import shutil
 import tempfile
+import time
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -15,6 +17,36 @@ DEST = ROOT / "data" / "pm2-dev-v1"
 def sha256(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def download(url, archive, size):
+    failures = 0
+    with archive.open("wb") as out:
+        while out.tell() < size:
+            start = out.tell()
+            end = min(start + 16 * 1024**2, size) - 1
+            request = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end}"})
+            try:
+                with urllib.request.urlopen(request, timeout=30) as source:
+                    if source.status == 206:
+                        if source.headers.get("Content-Range") != f"bytes {start}-{end}/{size}":
+                            raise ValueError("Unexpected HTTP Content-Range")
+                    elif start == 0 and source.status == 200:
+                        end = size - 1
+                    else:
+                        raise ValueError("Server did not honor the requested offset")
+                    while out.tell() <= end:
+                        block = source.read(min(256 * 1024, end + 1 - out.tell()))
+                        if not block:
+                            raise EOFError("Incomplete HTTP response")
+                        out.write(block)
+                failures = 0
+            except (OSError, EOFError, http.client.IncompleteRead) as exc:
+                failures = failures + 1 if out.tell() == start else 0
+                if failures >= 4:
+                    raise
+                print(f"Retrying at byte {out.tell()} ({type(exc).__name__})", flush=True)
+                time.sleep(2**failures)
 
 
 def install(manifest, verify_only):
@@ -32,8 +64,7 @@ def install(manifest, verify_only):
         with tempfile.TemporaryDirectory(prefix=".download-", dir=DEST) as tmp:
             archive = Path(tmp) / name
             url = f"https://github.com/{manifest['repository']}/releases/download/{manifest['tag']}/{name}"
-            with urllib.request.urlopen(url, timeout=180) as source, archive.open("wb") as out:
-                shutil.copyfileobj(source, out, length=1024 * 1024)
+            download(url, archive, asset["bytes"])
             if sha256(archive) != asset["sha256"]:
                 raise SystemExit(f"Archive checksum mismatch: {name}")
             with zipfile.ZipFile(archive) as z:

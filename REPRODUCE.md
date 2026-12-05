@@ -1,13 +1,13 @@
 # Воспроизведение PM2 из чистого клона
 
-Контрольная версия — тег `pm2-repro-v1`. Стратегия объединяет 1,0× `CTA_V2_CORE / L1` и 1,0× `CARRY_MAJORS_V1`. Эталон — исследовательский профиль фазы 12 с целевой волатильностью CTA 15% годовых и комиссиями за круг 12 bps для CTA и 32 bps для Carry. Проектный профиль для Paper с целевой волатильностью CTA 12% описан в [Spec 12](specs/12-live-execution-spec.md).
+Контрольная версия — тег `pm2-repro-v1.0.1`. Стратегия объединяет 1,0× `CTA_V2_CORE / L1` и 1,0× `CARRY_MAJORS_V1`. Эталон — исследовательский профиль фазы 12 с целевой волатильностью CTA 15% годовых и комиссиями за круг 12 bps для CTA и 32 bps для Carry. Проектный профиль для Paper с целевой волатильностью CTA 12% описан в [Spec 12](specs/12-live-execution-spec.md).
 
 ## Запуск
 
 Понадобятся Python 3.12, Git и 64-битная машина. Код и данные DEV скачиваются по HTTPS без регистрации. Общий объём загрузки рыночных данных — 1,585 ГБ. Предусмотрите 5 GiB свободного диска и 16 GiB RAM. Команды приведены для macOS/Linux. Снимок содержит входы для пересчёта сигналов, а также ставки для учёта фандинга. Доступ к ClickHouse и ключи Binance для этого прогона не требуются.
 
 ```bash
-git clone --branch pm2-repro-v1 https://github.com/MukhammedDinaev/StatArbitraje.git
+git clone --branch pm2-repro-v1.0.1 https://github.com/MukhammedDinaev/StatArbitraje.git
 cd StatArbitraje
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r requirements-pm2.txt
@@ -17,7 +17,7 @@ python3.12 -m venv .venv
 STATARB_DATA_DIR="$PWD/data/pm2-dev-v1" .venv/bin/python -m pytest -q
 ```
 
-Загрузчик устанавливает снимок в `data/pm2-dev-v1/`. Он проверяет архивы и каждый распакованный файл по SHA-256. При обрыве повторите ту же команду. Для отдельной проверки уже установленных данных выполните `.venv/bin/python scripts/fetch_pm2_dev.py --verify-only`. Для установки через uv эквивалентны команды `uv venv --python 3.12 .venv`, `uv pip install --python .venv/bin/python -r requirements-pm2.txt` и `uv pip install --python .venv/bin/python --no-deps -e .`.
+Загрузчик устанавливает снимок в `data/pm2-dev-v1/`. Он проверяет архивы и каждый распакованный файл по SHA-256. При временном сетевом сбое загрузчик повторяет запрос от последнего записанного байта. Если процесс остановлен, повторный запуск пропускает уже проверенные входные файлы. Для отдельной проверки уже установленных данных выполните `.venv/bin/python scripts/fetch_pm2_dev.py --verify-only`. Для установки через uv эквивалентны команды `uv venv --python 3.12 .venv`, `uv pip install --python .venv/bin/python -r requirements-pm2.txt` и `uv pip install --python .venv/bin/python --no-deps -e .`.
 
 ## Что должно совпасть
 
@@ -29,7 +29,7 @@ STATARB_DATA_DIR="$PWD/data/pm2-dev-v1" .venv/bin/python -m pytest -q
 | Carry | +8,70% | 5,391 | 3,67 | −0,21% |
 | PM2 | **+64,12%** | **1,319** | **2,00** | **−7,60%** |
 
-Скрипт строит сигналы из панелей, вызывает движки [CTA](src/statarb/cta_v2.py) и [Carry](src/statarb/carry_engine.py) и суммирует доходности двух рукавов за каждый UTC-день по правилам [фазы 12](scripts/phase12_portfolio_oos_exam.py). Он сверяет опубликованные округлённые метрики каждого рукава и портфеля, а также 22 месячных результата. Признак успеха — строка `PASS` и код выхода 0. Отдельно полный набор тестов должен сообщить `31 passed`.
+Скрипт строит сигналы из панелей, вызывает движки [CTA](src/statarb/cta_v2.py) и [Carry](src/statarb/carry_engine.py) и суммирует доходности двух рукавов за каждый UTC-день по правилам [фазы 12](scripts/phase12_portfolio_oos_exam.py). Он сверяет опубликованные округлённые метрики каждого рукава и портфеля, а также 22 месячных результата. Признак успеха — строка `PASS` и код выхода 0. Отдельно полный набор тестов должен сообщить `33 passed` (31 исследовательский тест и 2 проверки загрузчика).
 
 [Эталонные результаты по периодам и сценариям](reference/phase12_portfolio_oos_exam.json) · [Помесячная сверка DEV](reference/pm2-dev-monthly.csv) · [Манифест входных файлов](reference/pm2-dev-inputs.json)
 
@@ -41,4 +41,4 @@ STATARB_DATA_DIR="$PWD/data/pm2-dev-v1" .venv/bin/python -m pytest -q
 
 ## Задание для субагента
 
-> Воспроизведи исследовательский портфель PM2 из тега pm2-repro-v1 репозитория MukhammedDinaev/StatArbitraje. Прочитай AGENTS.md и REPRODUCE.md. Из чистого клона установи зависимости, загрузи DEV-снимок, запусти scripts/reproduce_pm2_dev.py и все тесты с указанным STATARB_DATA_DIR. Сохрани код коммита, статус проверки SHA-256, число прошедших тестов, Net, дневной PF, Sharpe и дневную DD для обоих рукавов и портфеля. Укажи результат помесячной сверки. Для HIST и FWD цитируй сохранённый JSON. Если есть расхождение, приведи команду и фактическую метрику. Подбор параметров и повторное открытие LOCKBOX в это задание не входят.
+> Воспроизведи исследовательский портфель PM2 из тега pm2-repro-v1.0.1 репозитория MukhammedDinaev/StatArbitraje. Прочитай AGENTS.md и REPRODUCE.md. Из чистого клона установи зависимости, загрузи DEV-снимок, запусти scripts/reproduce_pm2_dev.py и все тесты с указанным STATARB_DATA_DIR. Сохрани код коммита, статус проверки SHA-256, число прошедших тестов, Net, дневной PF, Sharpe и дневную DD для обоих рукавов и портфеля. Укажи результат помесячной сверки. Для HIST и FWD цитируй сохранённый JSON. Если есть расхождение, приведи команду и фактическую метрику. Подбор параметров и повторное открытие LOCKBOX в это задание не входят.

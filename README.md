@@ -54,7 +54,7 @@ src/statarb/
 scripts/
   phase0_download.py .. phase14_sleeve3_oos_exam.py  # Full chronological 14-phase research log
   export_audit_bundle.py # Exports daily CSV, 4h positions parquet, monthly CSV & 100-seed placebo
-tests/                   # 31 pytest regression, causality & independent-ledger tests
+tests/                   # 31 research regression tests + 2 release downloader tests
 specs/                   # Spec-Driven Development hub (see specs/README.md)
   README.md              # Master spec index, statuses & SDD workflow
   00..10-*.md            # Phases 0-10 research log & independent Carbon High audit
@@ -70,7 +70,7 @@ specs/                   # Spec-Driven Development hub (see specs/README.md)
 
 [Пошаговая инструкция и готовое задание для субагента](REPRODUCE.md) · [Frozen PM2 DEV dataset](https://github.com/MukhammedDinaev/StatArbitraje/releases/tag/pm2-repro-v1) · [Published portfolio results](reference/phase12_portfolio_oos_exam.json)
 
-From a clean checkout of release `pm2-repro-v1`, use Python 3.12. The source and release assets are publicly downloadable.
+From a clean checkout of tag `pm2-repro-v1.0.1`, use Python 3.12. The source and release assets are publicly downloadable.
 
 ```bash
 python3.12 -m venv .venv
